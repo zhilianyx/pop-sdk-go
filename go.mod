@@ -1,4 +1,4 @@
-module github.com/gavin5210/pop-sdk-go
+module github.com/zhilianyx/pop-sdk-go
 
 go 1.25.5
 
