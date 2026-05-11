@@ -3,7 +3,7 @@ package message
 import (
 	"context"
 	"crypto/md5"
-	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"sync"
@@ -97,12 +97,12 @@ func (w *WsClient) IsOnline() bool {
 	return w.online
 }
 
-// buildURL constructs the WebSocket URL with MD5-base64 authentication.
-// Format: wss://host/message/{clientId}/{timestamp}/{base64(md5(clientId+timestamp+clientSecret))}
+// buildURL constructs the WebSocket URL with MD5-hex authentication.
+// Format: wss://host/message/{clientId}/{timestamp}/{lowercase_hex(md5(clientId+timestamp+clientSecret))}
 func (w *WsClient) buildURL() string {
 	ts := fmt.Sprintf("%d", time.Now().UnixMilli())
 	raw := md5.Sum([]byte(w.clientID + ts + w.clientSecret))
-	sig := base64.StdEncoding.EncodeToString(raw[:])
+	sig := hex.EncodeToString(raw[:])
 	return fmt.Sprintf("%s/message/%s/%s/%s", w.addr, w.clientID, ts, sig)
 }
 
