@@ -1,5 +1,35 @@
 package pop
 
+import (
+	"encoding/json"
+	"strconv"
+)
+
+// flexInt64 accepts both JSON number and quoted-number string.
+// PDD occasionally returns numeric IDs as strings.
+type flexInt64 int64
+
+func (f *flexInt64) UnmarshalJSON(b []byte) error {
+	if len(b) > 0 && b[0] == '"' {
+		var s string
+		if err := json.Unmarshal(b, &s); err != nil {
+			return err
+		}
+		n, err := strconv.ParseInt(s, 10, 64)
+		if err != nil {
+			return err
+		}
+		*f = flexInt64(n)
+		return nil
+	}
+	var n int64
+	if err := json.Unmarshal(b, &n); err != nil {
+		return err
+	}
+	*f = flexInt64(n)
+	return nil
+}
+
 // authTokenCreateRequest implements PopBaseRequest for token generation.
 type authTokenCreateRequest struct {
 	BaseRequest
@@ -31,6 +61,31 @@ type AccessTokenResponse struct {
 	OwnerID      int64  `json:"owner_id"`
 	OwnerName    string `json:"owner_name"`
 	Scope        string `json:"scope"`
+}
+
+// UnmarshalJSON handles PDD returning owner_id as either number or quoted string.
+func (r *AccessTokenResponse) UnmarshalJSON(b []byte) error {
+	type wire struct {
+		AccessToken  string    `json:"access_token"`
+		ExpiresAt    int64     `json:"expires_at"`
+		ExpiresIn    int64     `json:"expires_in"`
+		RefreshToken string    `json:"refresh_token"`
+		OwnerID      flexInt64 `json:"owner_id"`
+		OwnerName    string    `json:"owner_name"`
+		Scope        string    `json:"scope"`
+	}
+	var w wire
+	if err := json.Unmarshal(b, &w); err != nil {
+		return err
+	}
+	r.AccessToken = w.AccessToken
+	r.ExpiresAt = w.ExpiresAt
+	r.ExpiresIn = w.ExpiresIn
+	r.RefreshToken = w.RefreshToken
+	r.OwnerID = int64(w.OwnerID)
+	r.OwnerName = w.OwnerName
+	r.Scope = w.Scope
+	return nil
 }
 
 type tokenCreateOuter struct {
