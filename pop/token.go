@@ -3,6 +3,7 @@ package pop
 import (
 	"encoding/json"
 	"strconv"
+	"strings"
 )
 
 // flexInt64 accepts both JSON number and quoted-number string.
@@ -27,6 +28,27 @@ func (f *flexInt64) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	*f = flexInt64(n)
+	return nil
+}
+
+// flexString accepts both a JSON string and a JSON array of strings (joined by space).
+// PDD occasionally returns scope as []string instead of string.
+type flexString string
+
+func (f *flexString) UnmarshalJSON(b []byte) error {
+	if len(b) > 0 && b[0] == '[' {
+		var arr []string
+		if err := json.Unmarshal(b, &arr); err != nil {
+			return err
+		}
+		*f = flexString(strings.Join(arr, " "))
+		return nil
+	}
+	var s string
+	if err := json.Unmarshal(b, &s); err != nil {
+		return err
+	}
+	*f = flexString(s)
 	return nil
 }
 
@@ -66,13 +88,13 @@ type AccessTokenResponse struct {
 // UnmarshalJSON handles PDD returning owner_id as either number or quoted string.
 func (r *AccessTokenResponse) UnmarshalJSON(b []byte) error {
 	type wire struct {
-		AccessToken  string    `json:"access_token"`
-		ExpiresAt    int64     `json:"expires_at"`
-		ExpiresIn    int64     `json:"expires_in"`
-		RefreshToken string    `json:"refresh_token"`
-		OwnerID      flexInt64 `json:"owner_id"`
-		OwnerName    string    `json:"owner_name"`
-		Scope        string    `json:"scope"`
+		AccessToken  string     `json:"access_token"`
+		ExpiresAt    int64      `json:"expires_at"`
+		ExpiresIn    int64      `json:"expires_in"`
+		RefreshToken string     `json:"refresh_token"`
+		OwnerID      flexInt64  `json:"owner_id"`
+		OwnerName    string     `json:"owner_name"`
+		Scope        flexString `json:"scope"`
 	}
 	var w wire
 	if err := json.Unmarshal(b, &w); err != nil {
@@ -84,7 +106,7 @@ func (r *AccessTokenResponse) UnmarshalJSON(b []byte) error {
 	r.RefreshToken = w.RefreshToken
 	r.OwnerID = int64(w.OwnerID)
 	r.OwnerName = w.OwnerName
-	r.Scope = w.Scope
+	r.Scope = string(w.Scope)
 	return nil
 }
 
