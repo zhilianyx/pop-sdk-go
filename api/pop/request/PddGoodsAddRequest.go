@@ -1,6 +1,6 @@
 package request
 
-import "github.com/gavin5210/pop-sdk-go/pop"
+import "github.com/zhilianyx/pop-sdk-go/pop"
 
 type PddGoodsAddRequest struct {
 	pop.BaseRequest

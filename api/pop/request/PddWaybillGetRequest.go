@@ -1,6 +1,6 @@
 package request
 
-import "github.com/gavin5210/pop-sdk-go/pop"
+import "github.com/zhilianyx/pop-sdk-go/pop"
 
 type PddWaybillGetRequest struct {
 	pop.BaseRequest
@@ -39,13 +39,14 @@ type PddWaybillGetRequestParamWaybillCloudPrintApplyNewRequestSenderAddress stru
 }
 
 type PddWaybillGetRequestParamWaybillCloudPrintApplyNewRequestTradeOrderInfoDtosItem struct {
-	LogisticsServices *string `json:"logistics_services,omitempty"`
-	ObjectId *string `json:"object_id,omitempty"`
-	OrderInfo *PddWaybillGetRequestParamWaybillCloudPrintApplyNewRequestTradeOrderInfoDtosItemOrderInfo `json:"order_info,omitempty"`
-	PackageInfo *PddWaybillGetRequestParamWaybillCloudPrintApplyNewRequestTradeOrderInfoDtosItemPackageInfo `json:"package_info,omitempty"`
-	Recipient *PddWaybillGetRequestParamWaybillCloudPrintApplyNewRequestTradeOrderInfoDtosItemRecipient `json:"recipient,omitempty"`
-	TemplateUrl *string `json:"template_url,omitempty"`
-	UserId *int64 `json:"user_id,omitempty"`
+	LogisticsServices *string           `json:"logistics_services,omitempty"`
+	NotifyExtendInfo  map[string]string `json:"notify_extend_info,omitempty"`
+	ObjectId          *string           `json:"object_id,omitempty"`
+	OrderInfo         *PddWaybillGetRequestParamWaybillCloudPrintApplyNewRequestTradeOrderInfoDtosItemOrderInfo       `json:"order_info,omitempty"`
+	PackageInfo       *PddWaybillGetRequestParamWaybillCloudPrintApplyNewRequestTradeOrderInfoDtosItemPackageInfo     `json:"package_info,omitempty"`
+	Recipient         *PddWaybillGetRequestParamWaybillCloudPrintApplyNewRequestTradeOrderInfoDtosItemRecipient       `json:"recipient,omitempty"`
+	TemplateUrl       *string           `json:"template_url,omitempty"`
+	UserId            *int64            `json:"user_id,omitempty"`
 }
 
 type PddWaybillGetRequestParamWaybillCloudPrintApplyNewRequestTradeOrderInfoDtosItemOrderInfo struct {
