@@ -112,7 +112,7 @@ func buildParams(req PopBaseRequest, accessToken *string, info *PopClientInfo) m
 	params := map[string]string{
 		"type":      req.GetType(),
 		"client_id": info.ClientID,
-		"timestamp": strconv.FormatInt(time.Now().UnixMilli(), 10),
+		"timestamp": strconv.FormatInt(time.Now().Unix(), 10),
 		"data_type": req.GetDataType(),
 		"version":   req.GetVersion(),
 	}
