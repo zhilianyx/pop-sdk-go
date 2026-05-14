@@ -97,6 +97,11 @@ func (c *PopHttpClient) SyncInvokeWithClientInfo(req PopBaseRequest, accessToken
 		return &ClientError{Code: ErrNetworkError, Message: "read response body failed", Cause: err}
 	}
 
+        var base PopBaseResponse
+        if json.Unmarshal(body, &base) == nil && base.ErrorResponse != nil {
+                return &ClientError{Code: base.ErrorResponse.ErrorCode, Message: base.ErrorResponse.ErrorMsg, Cause: fmt.Errorf("%s: %s", base.ErrorResponse.SubCode, base.ErrorResponse.SubMsg)}
+        }
+
 	if err := json.Unmarshal(body, resp); err != nil {
 		return &ClientError{Code: ErrResponseDecode, Message: "decode response failed", Cause: err}
 	}
