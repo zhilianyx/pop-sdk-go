@@ -2,7 +2,6 @@ package pop
 
 import (
 	"context"
-	"io"
 	"net/http"
 	"sync"
 	"sync/atomic"
@@ -102,15 +101,26 @@ func runDomainProbe(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			// Probe the PlatformOpen primary; all platforms share the same domain switch
-			// because pinduoduo.com and yangkeduo.com are functionally equivalent mirrors.
-			resp, err := client.Get("https://gw-api.pinduoduo.com")
-			if err == nil {
-				io.Copy(io.Discard, resp.Body)
+			// Use HEAD request to minimize bandwidth.
+			// We probe the primary domain. PDD API gateway usually returns 404 or 405 for root path,
+			// which still indicates the server is alive and reachable.
+			req, _ := http.NewRequestWithContext(ctx, "HEAD", "https://gw-api.pinduoduo.com", nil)
+			resp, err := client.Do(req)
+			
+			isFailure := false
+			if err != nil {
+				isFailure = true
+			} else {
+				// 5xx means server-side issue, worth switching.
+				// 4xx (like 404/405/403) usually means the gateway is up but rejects root access.
+				if resp.StatusCode >= 500 {
+					isFailure = true
+				}
 				resp.Body.Close()
 			}
+
 			total++
-			if err != nil {
+			if isFailure {
 				failures++
 			}
 			if total >= detectCount {
